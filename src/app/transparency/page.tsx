@@ -134,6 +134,58 @@ export default function TransparencyPage() {
           </div>
         </section>
 
+        {/* GOVERNMENT EXPANSION MATRIX CALL TO ACTION */}
+        <section style={{ paddingBottom: '4rem' }}>
+          <div className="content-wrap-md">
+            <ScrollReveal>
+              <div style={{ 
+                borderRadius: '1rem', 
+                border: '1px solid rgba(46, 196, 182, 0.15)', 
+                background: 'linear-gradient(135deg, rgba(8,8,15,0.7), rgba(13,115,119,0.04))', 
+                backdropFilter: 'blur(20px)',
+                padding: '2.5rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '2rem',
+                boxShadow: '0 8px 32px rgba(0,0,0,0.3)'
+              }}>
+                <div style={{ flex: '1 1 300px' }}>
+                  <h3 style={{ fontFamily: 'var(--font-display)', fontSize: '1.4rem', fontWeight: 800, color: '#F0EDE6', marginBottom: '0.75rem' }}>
+                    Mapping the Federal Expansion Matrix
+                  </h3>
+                  <p style={{ color: 'rgba(240,237,230,0.6)', fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
+                    We didn&apos;t stop at auditing our own party. Explore our interactive, temporal directory mapping 
+                    every single cabinet department and bureau since 1789—tracking the historic growth of personnel, 
+                    expenditures, and systemic audit failures.
+                  </p>
+                </div>
+                <div style={{ flexShrink: 0 }}>
+                  <Link href="/transparency/government" style={{ 
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    padding: '0.85rem 1.75rem', 
+                    borderRadius: '0.5rem', 
+                    background: 'linear-gradient(135deg, #2EC4B6, #0D7377)', 
+                    color: '#0A0A12', 
+                    fontSize: '0.75rem', 
+                    fontWeight: 700, 
+                    textTransform: 'uppercase', 
+                    letterSpacing: '0.1em', 
+                    textDecoration: 'none',
+                    boxShadow: '0 4px 15px rgba(46,196,182,0.15)',
+                    transition: 'all 0.3s ease'
+                  }} className="navbar-cta">
+                    Launch Matrix Slider
+                  </Link>
+                </div>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
         {/* ARCHITECTURE */}
         <section style={{ paddingBottom: '4rem' }}>
           <div className="content-wrap">
@@ -299,10 +351,13 @@ export default function TransparencyPage() {
               </p>
               <div style={{ width: '2rem', height: '2px', background: '#2EC4B6', margin: '0 auto 2rem' }} />
               <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-                <Link href="/documents" style={{ padding: '0.75rem 2rem', borderRadius: '0.5rem', background: 'linear-gradient(135deg, #2EC4B6, #0D7377)', color: '#0A0A12', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', textDecoration: 'none' }}>
+                <Link href="/transparency/government" style={{ padding: '0.75rem 2rem', borderRadius: '0.5rem', background: 'linear-gradient(135deg, #2EC4B6, #0D7377)', color: '#0A0A12', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', textDecoration: 'none' }}>
+                  Federal Expansion Matrix
+                </Link>
+                <Link href="/documents" style={{ padding: '0.75rem 2rem', borderRadius: '0.5rem', background: 'transparent', border: '1px solid rgba(46,196,182,0.3)', color: '#2EC4B6', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', textDecoration: 'none' }}>
                   Party Documents
                 </Link>
-                <Link href="/manifesto" style={{ padding: '0.75rem 2rem', borderRadius: '0.5rem', background: 'transparent', border: '1px solid rgba(46,196,182,0.3)', color: '#2EC4B6', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', textDecoration: 'none' }}>
+                <Link href="/manifesto" style={{ padding: '0.75rem 2rem', borderRadius: '0.5rem', background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: '#F0EDE6', fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', textDecoration: 'none' }}>
                   Read the Manifesto
                 </Link>
               </div>
