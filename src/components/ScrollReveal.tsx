@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, ReactNode } from "react";
+import { ReactNode } from "react";
+import { MonumentReveal } from "./motion/MotionPrimitives";
 
 interface Props {
   children: ReactNode;
@@ -8,32 +9,15 @@ interface Props {
   delay?: number;
 }
 
+/**
+ * Unified scroll-reveal wrapper backed by MonumentReveal (Framer Motion).
+ * Preserves drop-in API compatibility across all pages while properly
+ * supporting both integer (1..5) and fractional (0.05..0.5) delays.
+ */
 export default function ScrollReveal({ children, className = "", delay = 0 }: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("visible");
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const delayClass = delay ? `reveal-d${delay}` : "";
-
   return (
-    <div ref={ref} className={`reveal ${delayClass} ${className}`}>
+    <MonumentReveal className={className} delay={delay}>
       {children}
-    </div>
+    </MonumentReveal>
   );
 }

@@ -8,6 +8,8 @@ import { Metadata } from 'next';
 import SceneWrapper from "@/components/SceneWrapper";
 import ScrollReveal from "@/components/ScrollReveal";
 import ChaptersMap from "@/components/ChaptersMap";
+import { ReadingProgressRail, SpotlightCard } from "@/components/motion/MotionPrimitives";
+import { STATES } from "@/data/state-requirements";
 
 export async function generateStaticParams() {
   const statesPath = path.join(process.cwd(), 'src/data/all-states.json');
@@ -59,9 +61,11 @@ export default async function StateIndexPage({ params }: { params: Promise<{ sta
 
   const isHQ = stateCode === 'nm';
   const firstLetter = stateName.charAt(0);
+  const stateReq = STATES.find((s) => s.abbreviation.toLowerCase() === stateCode);
 
   return (
     <SceneWrapper theme="chapters">
+      <ReadingProgressRail color="teal" />
       <Navbar />
       <main className="relative z-10" style={{ background: 'transparent' }}>
 
@@ -126,6 +130,46 @@ export default async function StateIndexPage({ params }: { params: Promise<{ sta
           </ScrollReveal>
         </section>
 
+        {/* ─── STATE BALLOT ACCESS STATUTE BRIDGE ─── */}
+        {stateReq && (
+          <section className="section pt-8 pb-4">
+            <div className="content-wrap-md">
+              <ScrollReveal>
+                <SpotlightCard
+                  accent="gold"
+                  style={{
+                    borderRadius: '1rem',
+                    border: '1px solid rgba(201,169,78,0.25)',
+                    background: 'var(--surface-monolith)',
+                    backdropFilter: 'blur(22px)',
+                    padding: '1.75rem 2rem',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: '1.25rem',
+                  }}
+                >
+                  <div style={{ flex: '1 1 300px' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.64rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.18em', color: 'var(--gold-light)' }}>
+                      {stateReq.method.toUpperCase()} STATE · {stateReq.keyStatute}
+                    </span>
+                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.35rem', fontWeight: 700, color: '#F0EDE6', margin: '0.3rem 0 0.4rem' }}>
+                      {stateName} Ballot Access &amp; Filing Requirements
+                    </h2>
+                    <p style={{ color: 'rgba(240,237,230,0.65)', fontSize: '0.88rem', lineHeight: 1.6, margin: 0 }}>
+                      <strong style={{ color: '#F0EDE6' }}>Threshold:</strong> {stateReq.signatureReq} &bull; <strong style={{ color: '#F0EDE6' }}>Deadline:</strong> {stateReq.filingDeadline}
+                    </p>
+                  </div>
+                  <Link href={`/documents/states/${stateReq.slug}`} className="btn-gold" style={{ padding: '0.7rem 1.3rem', fontSize: '0.82rem' }}>
+                    Open {stateReq.abbreviation} Filing Guide →
+                  </Link>
+                </SpotlightCard>
+              </ScrollReveal>
+            </div>
+          </section>
+        )}
+
         {/* ─── INTERACTIVE MAP (ZOOMED) ─── */}
         <section className="section pt-4 pb-4">
           <div className="content-wrap-sm">
@@ -169,7 +213,7 @@ export default async function StateIndexPage({ params }: { params: Promise<{ sta
                       </p>
                     </ScrollReveal>
                   </div>
-                  <div className="library-papers-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+                  <div className="featured-papers-3col">
                     {featured.map((paper: any, i: number) => {
                       const preview = paper.content.substring(0, 180).replace(/\n/g, ' ').trim() + '…';
                       return (

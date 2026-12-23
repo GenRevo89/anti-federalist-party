@@ -6,11 +6,11 @@ import {
   Geographies,
   Geography,
   ZoomableGroup,
+  Marker,
 } from "react-simple-maps";
 
 const GEO_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json";
 
-// FIPS code to state abbreviation mapping
 const FIPS_TO_STATE: Record<string, string> = {
   "01": "al", "02": "ak", "04": "az", "05": "ar", "06": "ca",
   "08": "co", "09": "ct", "10": "de", "12": "fl", "13": "ga",
@@ -38,7 +38,6 @@ const STATE_NAMES: Record<string, string> = {
   va: "Virginia", wa: "Washington", wv: "West Virginia", wi: "Wisconsin", wy: "Wyoming",
 };
 
-// State centroids for zoom (lon, lat)
 const STATE_CENTERS: Record<string, { center: [number, number]; zoom: number }> = {
   al: { center: [-86.9, 32.8], zoom: 5 }, ak: { center: [-153, 64], zoom: 2.5 },
   az: { center: [-111.9, 34.2], zoom: 5 }, ar: { center: [-92.4, 34.8], zoom: 5.5 },
@@ -69,12 +68,23 @@ const STATE_CENTERS: Record<string, { center: [number, number]; zoom: number }> 
 
 interface USMapProps {
   selectedState?: string;
+  highlightedCodes?: string[] | null;
   onStateClick?: (stateCode: string) => void;
   interactive?: boolean;
 }
 
-export default function USMap({ selectedState, onStateClick, interactive = true }: USMapProps) {
+export default function USMap({
+  selectedState,
+  highlightedCodes = null,
+  onStateClick,
+  interactive = true,
+}: USMapProps) {
   const [hoveredState, setHoveredState] = useState<string | null>(null);
+
+  const highlightSet = useMemo(
+    () => (highlightedCodes ? new Set(highlightedCodes) : null),
+    [highlightedCodes]
+  );
 
   const { center, zoom } = useMemo(() => {
     if (selectedState && STATE_CENTERS[selectedState]) {
@@ -83,9 +93,12 @@ export default function USMap({ selectedState, onStateClick, interactive = true 
     return { center: [-96, 38] as [number, number], zoom: 1 };
   }, [selectedState]);
 
-  const handleClick = useCallback((stateCode: string) => {
-    if (interactive && onStateClick) onStateClick(stateCode);
-  }, [interactive, onStateClick]);
+  const handleClick = useCallback(
+    (stateCode: string) => {
+      if (interactive && onStateClick) onStateClick(stateCode);
+    },
+    [interactive, onStateClick]
+  );
 
   return (
     <div className="us-map-container">
@@ -101,10 +114,30 @@ export default function USMap({ selectedState, onStateClick, interactive = true 
                 const fips = geo.id;
                 const stateCode = FIPS_TO_STATE[fips] || "";
                 const isSelected = selectedState === stateCode;
-                const isHovered = hoveredState === stateCode;
                 const isHQ = stateCode === "nm";
+                const isInRegion = highlightSet ? highlightSet.has(stateCode) : true;
 
                 if (!stateCode || stateCode === "dc") return null;
+
+                const defaultFill = isSelected
+                  ? "rgba(46, 196, 182, 0.56)"
+                  : !isInRegion
+                  ? "rgba(240, 237, 230, 0.03)"
+                  : isHQ
+                  ? "rgba(201, 169, 78, 0.28)"
+                  : highlightSet
+                  ? "rgba(46, 196, 182, 0.28)"
+                  : "rgba(46, 196, 182, 0.14)";
+
+                const defaultStroke = isSelected
+                  ? "#2EC4B6"
+                  : !isInRegion
+                  ? "rgba(240, 237, 230, 0.07)"
+                  : isHQ
+                  ? "rgba(232, 212, 139, 0.72)"
+                  : highlightSet
+                  ? "rgba(46, 196, 182, 0.55)"
+                  : "rgba(46, 196, 182, 0.28)";
 
                 return (
                   <Geography
@@ -115,34 +148,28 @@ export default function USMap({ selectedState, onStateClick, interactive = true 
                     onMouseLeave={() => setHoveredState(null)}
                     style={{
                       default: {
-                        fill: isSelected
-                          ? "rgba(46, 196, 182, 0.5)"
-                          : isHQ
-                          ? "rgba(201, 169, 78, 0.2)"
-                          : "rgba(46, 196, 182, 0.12)",
-                        stroke: isSelected
-                          ? "#2EC4B6"
-                          : isHQ
-                          ? "rgba(201, 169, 78, 0.4)"
-                          : "rgba(46, 196, 182, 0.25)",
-                        strokeWidth: isSelected ? 1.5 : 0.5,
+                        fill: defaultFill,
+                        stroke: defaultStroke,
+                        strokeWidth: isSelected ? 1.6 : isInRegion && highlightSet ? 1.0 : 0.6,
                         outline: "none",
-                        transition: "all 0.3s ease",
+                        transition: "all 0.28s ease",
                         cursor: interactive ? "pointer" : "default",
                       },
                       hover: {
                         fill: isSelected
-                          ? "rgba(46, 196, 182, 0.6)"
-                          : "rgba(46, 196, 182, 0.3)",
-                        stroke: "rgba(46, 196, 182, 0.7)",
-                        strokeWidth: 1,
+                          ? "rgba(46, 196, 182, 0.68)"
+                          : isHQ
+                          ? "rgba(201, 169, 78, 0.48)"
+                          : "rgba(46, 196, 182, 0.38)",
+                        stroke: isHQ ? "#E8D48B" : "#2EC4B6",
+                        strokeWidth: 1.25,
                         outline: "none",
                         cursor: "pointer",
                       },
                       pressed: {
-                        fill: "rgba(46, 196, 182, 0.7)",
+                        fill: "rgba(46, 196, 182, 0.75)",
                         stroke: "#2EC4B6",
-                        strokeWidth: 1.5,
+                        strokeWidth: 1.6,
                         outline: "none",
                       },
                     }}
@@ -151,14 +178,44 @@ export default function USMap({ selectedState, onStateClick, interactive = true 
               })
             }
           </Geographies>
+
+          {/* Animated Pulsing National HQ Beacon on New Mexico */}
+          <Marker coordinates={[-106.05, 34.8]}>
+            <g style={{ pointerEvents: "none" }}>
+              <circle r={9 / Math.sqrt(zoom)} fill="rgba(201, 169, 78, 0.22)">
+                <animate
+                  attributeName="r"
+                  values={`${6 / Math.sqrt(zoom)};${14 / Math.sqrt(zoom)};${6 / Math.sqrt(zoom)}`}
+                  dur="2.6s"
+                  repeatCount="indefinite"
+                />
+                <animate attributeName="opacity" values="0.7;0.08;0.7" dur="2.6s" repeatCount="indefinite" />
+              </circle>
+              <circle r={3.6 / Math.sqrt(zoom)} fill="#E8D48B" stroke="#08080F" strokeWidth={0.9 / Math.sqrt(zoom)} />
+            </g>
+          </Marker>
         </ZoomableGroup>
       </ComposableMap>
 
-      {/* Tooltip */}
+      {/* Glass Hover Tooltip */}
       {hoveredState && STATE_NAMES[hoveredState] && (
-        <div className="us-map-tooltip">
-          <span className="us-map-tooltip-name">{STATE_NAMES[hoveredState]}</span>
-          {interactive && <span className="us-map-tooltip-action">Click to explore</span>}
+        <div
+          className="us-map-tooltip"
+          style={{
+            background: "rgba(8, 9, 16, 0.94)",
+            border: hoveredState === "nm" ? "1px solid rgba(201,169,78,0.5)" : "1px solid rgba(46,196,182,0.4)",
+            backdropFilter: "blur(16px)",
+            boxShadow: "0 12px 32px rgba(0,0,0,0.6)",
+          }}
+        >
+          <span className="us-map-tooltip-name">
+            {STATE_NAMES[hoveredState]} {hoveredState === "nm" ? "★ HQ" : ""}
+          </span>
+          {interactive && (
+            <span className="us-map-tooltip-action">
+              Click to view county chapters &amp; ballot rules
+            </span>
+          )}
         </div>
       )}
     </div>

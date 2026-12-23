@@ -1,31 +1,31 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import dynamic from "next/dynamic";
+import { useEffect, type ReactNode } from "react";
+import { useAppShell } from "./AppShell";
+import type { SceneTheme } from "./ThreeScene";
 
-const ThreeScene = dynamic(() => import("./ThreeScene"), { ssr: false });
-
-export default function SceneWrapper({ children, theme = 'main' }: { children: ReactNode, theme?: 'main' | 'library' | 'chapters' | 'county' }) {
-  const scrollRef = useRef(0);
+/**
+ * Lightweight page wrapper that informs the persistent root ThreeScene
+ * of the active page's visual theme without ever destroying or recreating
+ * the WebGL canvas on route changes.
+ */
+export default function SceneWrapper({
+  children,
+  theme,
+}: {
+  children: ReactNode;
+  theme?: SceneTheme;
+}) {
+  const { setThemeOverride } = useAppShell();
 
   useEffect(() => {
-    const onScroll = () => {
-      const h = document.documentElement.scrollHeight - window.innerHeight;
-      scrollRef.current = h > 0 ? window.scrollY / h : 0;
+    if (theme) {
+      setThemeOverride(theme);
+    }
+    return () => {
+      setThemeOverride(null);
     };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [theme, setThemeOverride]);
 
-  return (
-    <>
-      <div className="scene-fixed">
-        <ThreeScene scrollRef={scrollRef} theme={theme} />
-      </div>
-      <div className="scene-content">
-        {children}
-      </div>
-    </>
-  );
+  return <>{children}</>;
 }

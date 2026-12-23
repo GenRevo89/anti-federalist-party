@@ -1,4 +1,5 @@
 import { MetadataRoute } from 'next';
+import allStates from '@/data/all-states.json';
 import allCounties from '@/data/all-counties.json';
 import allCities from '@/data/all-cities.json';
 import papers from '@/data/papers.json';
@@ -19,6 +20,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   routes.push({ url: `${baseUrl}/compare/parties`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 });
   routes.push({ url: `${baseUrl}/compare/politicians`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 });
   routes.push({ url: `${baseUrl}/transparency`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.9 });
+  routes.push({ url: `${baseUrl}/transparency/government`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.95 });
+
+  // ─── All 52 State/Jurisdiction Chapter Hubs ───
+  for (const state of allStates as { code: string }[]) {
+    routes.push({ url: `${baseUrl}/chapters/${state.code}`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.88 });
+  }
 
   // ─── Compare: Parties ───
   for (const slug of ['democrat','republican','libertarian','green','constitution','maga-movement','democratic-socialists','forward-party','no-labels','progressive-movement','reform-party']) {

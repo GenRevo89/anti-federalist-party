@@ -7,6 +7,8 @@ import fs from 'fs';
 import path from 'path';
 import SceneWrapper from "@/components/SceneWrapper";
 import ScrollReveal from "@/components/ScrollReveal";
+import PaperReader from "@/components/PaperReader";
+import { ReadingProgressRail } from "@/components/motion/MotionPrimitives";
 
 export async function generateStaticParams() {
   const papersPath = path.join(process.cwd(), 'src/data/papers.json');
@@ -55,6 +57,17 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
   const penName = authorMatch ? authorMatch[1].trim() : paper.author;
   const realName = authorMatch ? authorMatch[2].trim() : '';
 
+  const founderSlugMap: Record<string, string> = {
+    Brutus: 'brutus',
+    'Federal Farmer': 'federal-farmer',
+    Cato: 'george-clinton',
+  };
+  const matchedFounderSlug = founderSlugMap[penName];
+  const rawContent = paper.content || 'Content is not available.';
+  const paragraphs = rawContent.split('\n\n');
+  const wordCount = rawContent.includes('high-fidelity digitization') ? 0 : rawContent.split(/\s+/).length;
+  const citation = `${paper.author}, "${paper.title}" (${paper.date}), The Anti-Federalist Archive — https://anti-federalists.com/library/papers/${paper.id}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -73,6 +86,7 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
 
   return (
     <SceneWrapper theme="library">
+      <ReadingProgressRail color="gold" />
       <Navbar />
       <main className="relative z-10" style={{ background: 'transparent' }}>
         <script
@@ -137,23 +151,31 @@ export default async function PaperPage({ params }: { params: Promise<{ slug: st
               </div>
             </ScrollReveal>
 
-            {/* Article Body */}
-            <article className="paper-article">
-              {(paper.content || 'Content is not available.').split('\n\n').map((paragraph: string, i: number) => (
-                <p key={i} className="paper-paragraph">{paragraph}</p>
-              ))}
-            </article>
+            {/* Article Body with Reading Controls */}
+            <PaperReader paragraphs={paragraphs} citation={citation} wordCount={wordCount} />
 
-            {/* Author Card */}
+            {/* Author Card + Cross-links */}
             <ScrollReveal>
-              <div className="paper-author-card">
-                <div className="paper-author-avatar">
-                  {penName.charAt(0)}
+              <div className="paper-author-card" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
+                  <div className="paper-author-avatar">
+                    {penName.charAt(0)}
+                  </div>
+                  <div>
+                    <div className="paper-author-pen">{penName}</div>
+                    {realName && <div className="paper-author-real">{realName}</div>}
+                    <div className="paper-author-date">Published {paper.date}</div>
+                  </div>
                 </div>
-                <div>
-                  <div className="paper-author-pen">{penName}</div>
-                  {realName && <div className="paper-author-real">{realName}</div>}
-                  <div className="paper-author-date">Published {paper.date}</div>
+                <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  {matchedFounderSlug && (
+                    <Link href={`/founders/${matchedFounderSlug}`} className="btn-ghost" style={{ padding: '0.5rem 1rem', fontSize: '0.78rem' }}>
+                      Read {penName} Dossier →
+                    </Link>
+                  )}
+                  <Link href="/refuting-the-federalist-papers" className="btn-ghost" style={{ padding: '0.5rem 1rem', fontSize: '0.78rem', borderColor: 'rgba(201,169,78,0.3)', color: 'var(--gold-light)' }}>
+                    Federalist Refutations →
+                  </Link>
                 </div>
               </div>
             </ScrollReveal>

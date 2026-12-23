@@ -13,4 +13,4 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
-Sitemap: https://antifederalist.org/sitemap.xml
+Sitemap: https://anti-federalists.com/sitemap.xml

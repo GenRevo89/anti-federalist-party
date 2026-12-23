@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SceneWrapper from "@/components/SceneWrapper";
 import ScrollReveal from "@/components/ScrollReveal";
+import { ReadingProgressRail, SpotlightCard } from "@/components/motion/MotionPrimitives";
 import { STATES, getStateBySlug } from "@/data/state-requirements";
 
 export async function generateStaticParams() {
@@ -37,6 +38,7 @@ export default async function StateDetailPage({ params }: { params: Promise<{ sl
 
   return (
     <SceneWrapper theme="chapters">
+      <ReadingProgressRail color="teal" />
       <Navbar />
       <main className="relative z-10" style={{ background: 'transparent' }}>
 
@@ -97,10 +99,10 @@ export default async function StateDetailPage({ params }: { params: Promise<{ sl
         <section style={{ paddingBottom: '4rem' }}>
           <div className="content-wrap-md">
             <ScrollReveal>
-              <div style={{ borderRadius: '1rem', border: '1px solid rgba(46,196,182,0.12)', background: 'rgba(46,196,182,0.03)', backdropFilter: 'blur(20px)', padding: '2rem 2.5rem' }}>
+              <SpotlightCard accent="teal" style={{ borderRadius: '1rem', border: '1px solid rgba(46,196,182,0.16)', background: 'rgba(46,196,182,0.04)', backdropFilter: 'blur(20px)', padding: '2rem 2.5rem' }}>
                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', fontWeight: 700, color: '#F0EDE6', marginBottom: '0.75rem' }}>Strategic Notes</h2>
-                <p style={{ color: 'rgba(240,237,230,0.6)', fontSize: '0.95rem', lineHeight: 1.8, margin: 0 }}>{state.notes}</p>
-              </div>
+                <p style={{ color: 'rgba(240,237,230,0.68)', fontSize: '0.95rem', lineHeight: 1.8, margin: 0 }}>{state.notes}</p>
+              </SpotlightCard>
             </ScrollReveal>
           </div>
         </section>
@@ -143,8 +145,10 @@ export default async function StateDetailPage({ params }: { params: Promise<{ sl
           <div className="content-wrap">
             <ScrollReveal>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-                <Link href="/documents" style={{ color: '#2EC4B6', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600 }}>&larr; All Documents</Link>
-                <Link href="/chapters" style={{ color: '#2EC4B6', textDecoration: 'none', fontSize: '0.85rem', fontWeight: 600 }}>Find Chapters &rarr;</Link>
+                <Link href="/documents" className="btn-ghost" style={{ padding: '0.65rem 1.25rem', fontSize: '0.84rem' }}>&larr; All Documents</Link>
+                <Link href={`/chapters/${state.abbreviation.toLowerCase()}`} className="btn-primary" style={{ padding: '0.65rem 1.25rem', fontSize: '0.84rem' }}>
+                  Open {state.name} Chapters &rarr;
+                </Link>
               </div>
             </ScrollReveal>
           </div>

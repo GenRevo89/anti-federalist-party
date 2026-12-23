@@ -7,6 +7,9 @@ import fs from 'fs';
 import path from 'path';
 import SceneWrapper from "@/components/SceneWrapper";
 import ScrollReveal from "@/components/ScrollReveal";
+import LocalActivationChecklist from "@/components/LocalActivationChecklist";
+import { ReadingProgressRail } from "@/components/motion/MotionPrimitives";
+import { STATES } from "@/data/state-requirements";
 import { JSX } from 'react';
 
 export const dynamicParams = true;
@@ -87,8 +90,11 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
     featuredPaper = getCityPaper(cityData.name, papers);
   } catch (e) { }
 
+  const stateReq = STATES.find((s) => s.abbreviation.toLowerCase() === state.toLowerCase());
+
   return (
     <SceneWrapper theme="county">
+      <ReadingProgressRail color="gold" />
       <Navbar />
       <main className="relative z-10" style={{ background: 'transparent' }}>
 
@@ -151,6 +157,19 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
                   all power — public, corporate, and algorithmic — accountable.
                 </p>
               </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* ─── LOCAL ACTIVATION CHECKLIST ─── */}
+        <section className="section pt-4 pb-8">
+          <div className="content-wrap-md">
+            <ScrollReveal>
+              <LocalActivationChecklist
+                placeName={cityData.name}
+                stateName={cityData.stateName}
+                stateDocSlug={stateReq?.slug}
+              />
             </ScrollReveal>
           </div>
         </section>
@@ -236,10 +255,10 @@ export default async function CityPage({ params }: { params: Promise<{ state: st
               <h3 className="chapters-cta-title">Ready to make a difference in {cityData.name}?</h3>
               <p className="chapters-cta-desc">Join the movement. Start by signing up for our national platform and connecting with your local chapter leadership.</p>
               <div className="county-cta-buttons">
-                <a href="/#join" className="btn-primary">
+                <Link href="/#join" className="btn-primary">
                   Join the Movement
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
-                </a>
+                </Link>
                 <Link href={`/chapters/${state}/${county}`} className="btn-ghost">
                   ← Back to {countyData ? countyData.name : county} County
                 </Link>

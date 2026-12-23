@@ -16,12 +16,16 @@ import {
   ExternalLink,
   BookOpen,
   X,
-  FileText
+  FileText,
+  Play,
+  Pause,
+  RotateCcw
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import SceneWrapper from '@/components/SceneWrapper';
 import ScrollReveal from '@/components/ScrollReveal';
+import { ReadingProgressRail, SpotlightCard } from '@/components/motion/MotionPrimitives';
 import { GovernmentAgency, AuditStatus, AgencySnapshot } from '@/types/government';
 import dynamic from 'next/dynamic';
 
@@ -48,6 +52,32 @@ export default function GovernmentMapClient() {
   const [colorScheme3d, setColorScheme3d] = useState<'audit' | 'lineage' | 'budget' | 'personnel'>('audit');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [playSpeed, setPlaySpeed] = useState<1 | 2 | 5>(2);
+
+  // Cinematic 1789 -> 2026 Time-Lapse Playback
+  useEffect(() => {
+    if (!isPlaying) return;
+    const intervalMs = playSpeed === 5 ? 45 : playSpeed === 2 ? 110 : 220;
+    const timer = setInterval(() => {
+      setSelectedYear((prev) => {
+        if (prev >= 2026) {
+          setIsPlaying(false);
+          return 2026;
+        }
+        return prev + 1;
+      });
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [isPlaying, playSpeed]);
+
+  const currentEra = useMemo(() => {
+    let matched = TIMELINE_MARKERS[0];
+    for (const mk of TIMELINE_MARKERS) {
+      if (selectedYear >= mk.year) matched = mk;
+    }
+    return matched;
+  }, [selectedYear]);
 
   // Stats for the rolling millisecond clock
   const [realtimeOutlay, setRealtimeOutlay] = useState<number>(0);
@@ -238,7 +268,8 @@ export default function GovernmentMapClient() {
   };
 
   return (
-    <SceneWrapper theme="chapters">
+    <SceneWrapper theme="matrix">
+      <ReadingProgressRail color="gold" />
       <Navbar />
       <main className="relative z-10" style={{ background: 'transparent', minHeight: '100vh', paddingBottom: '6rem' }}>
         
@@ -325,12 +356,68 @@ export default function GovernmentMapClient() {
               padding: '2rem',
               boxShadow: '0 4px 24px rgba(0,0,0,0.25)'
             }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1rem', color: '#F0EDE6', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Sliders size={16} style={{ color: '#2EC4B6' }} />
-                  Temporal Year Travel
-                </span>
-                <span style={{
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.85rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem', color: '#F0EDE6', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <Sliders size={16} style={{ color: '#2EC4B6' }} />
+                    Temporal Year Travel
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!isPlaying && selectedYear >= 2026) setSelectedYear(1789);
+                        setIsPlaying((p) => !p);
+                      }}
+                      className="btn-primary"
+                      style={{ padding: '0.45rem 0.95rem', fontSize: '0.72rem', borderRadius: '7px' }}
+                    >
+                      {isPlaying ? <Pause size={13} /> : <Play size={13} />}
+                      {isPlaying ? 'Pause' : selectedYear >= 2026 ? 'Play 1789 → 2026' : 'Resume'}
+                    </button>
+                    {([1, 2, 5] as const).map((spd) => (
+                      <button
+                        key={spd}
+                        type="button"
+                        onClick={() => setPlaySpeed(spd)}
+                        style={{
+                          padding: '0.4rem 0.6rem',
+                          borderRadius: '6px',
+                          fontSize: '0.68rem',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                          border: playSpeed === spd ? '1px solid rgba(46,196,182,0.5)' : '1px solid rgba(255,255,255,0.08)',
+                          background: playSpeed === spd ? 'rgba(46,196,182,0.16)' : 'rgba(255,255,255,0.03)',
+                          color: playSpeed === spd ? '#2EC4B6' : 'var(--ash)',
+                        }}
+                      >
+                        {spd}x
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsPlaying(false);
+                        setSelectedYear(1789);
+                      }}
+                      title="Reset timeline to 1789"
+                      style={{
+                        padding: '0.4rem 0.55rem',
+                        borderRadius: '6px',
+                        border: '1px solid rgba(255,255,255,0.08)',
+                        background: 'rgba(255,255,255,0.03)',
+                        color: 'var(--ash)',
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <RotateCcw size={13} />
+                    </button>
+                  </div>
+                </div>
+                <span className="tabular-nums" style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '2rem',
                   fontWeight: 800,
@@ -495,13 +582,8 @@ export default function GovernmentMapClient() {
               </div>
             </div>
 
-            {/* DUAL WORKSPACE LAYOUT (SEARCH, HIERARCHY TREE, DETAIL DRAWER) */}
-            <div style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1.5rem',
-              transition: 'all 0.4s ease'
-            }}>
+            {/* DUAL WORKSPACE LAYOUT (SEARCH, HIERARCHY TREE, SIDE-BY-SIDE DETAIL DRAWER) */}
+            <div className={`matrix-split-workspace ${viewMode === 'graph3d' && selectedAgency ? 'with-drawer' : ''}`}>
               
               {/* TREE PANEL */}
               <div style={{
@@ -763,6 +845,7 @@ export default function GovernmentMapClient() {
                         searchTerm={searchTerm}
                         layout3d={layout3d}
                         colorScheme3d={colorScheme3d}
+                        eraBadge={currentEra}
                       />
                     </>
                   ) : activeTree.length === 0 ? (
@@ -802,19 +885,22 @@ export default function GovernmentMapClient() {
             </div>
 
             {/* ESSAY SECTION */}
-            <div style={{
-              marginTop: '3rem',
-              borderRadius: '1rem',
-              border: '1px solid rgba(255,255,255,0.06)',
-              background: 'rgba(8, 8, 12, 0.65)',
-              backdropFilter: 'blur(30px)',
-              padding: '3rem',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '1.5rem',
-              textAlign: 'left'
-            }}>
+            <SpotlightCard
+              accent="gold"
+              style={{
+                marginTop: '3rem',
+                borderRadius: '1rem',
+                border: '1px solid rgba(255,255,255,0.08)',
+                background: 'rgba(8, 8, 12, 0.78)',
+                backdropFilter: 'blur(30px)',
+                padding: 'clamp(1.5rem, 4vw, 3rem)',
+                boxShadow: '0 12px 44px rgba(0,0,0,0.38)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '1.5rem',
+                textAlign: 'left'
+              }}
+            >
               <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.25em', color: '#2EC4B6' }}>
                 Critical Analysis & Systems Theory
               </span>
@@ -949,7 +1035,7 @@ export default function GovernmentMapClient() {
                   Only by deploying these structural antibodies can we restore the biological balance of the civic body, defend the nation from administrative parasitism, and secure a resilient, decentralized future for the republic.
                 </p>
               </div>
-            </div>
+            </SpotlightCard>
 
           </div>
         )}

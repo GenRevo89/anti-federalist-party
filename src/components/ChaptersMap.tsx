@@ -7,10 +7,14 @@ const USMap = dynamic(() => import("./USMap"), { ssr: false });
 
 interface ChaptersMapProps {
   selectedState?: string;
+  highlightedCodes?: string[] | null;
   className?: string;
 }
 
-export default function ChaptersMap({ selectedState, className = '' }: ChaptersMapProps) {
+export default function ChaptersMap({
+  selectedState,
+  highlightedCodes = null,
+}: ChaptersMapProps) {
   const router = useRouter();
 
   const handleStateClick = (stateCode: string) => {
@@ -20,6 +24,7 @@ export default function ChaptersMap({ selectedState, className = '' }: ChaptersM
   return (
     <USMap
       selectedState={selectedState}
+      highlightedCodes={highlightedCodes}
       onStateClick={handleStateClick}
       interactive={true}
     />

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Playfair_Display, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import AppShell from "@/components/AppShell";
 import "./globals.css";
 
 const playfair = Playfair_Display({
@@ -162,7 +163,7 @@ export default function RootLayout({
       <body
         className={`${playfair.variable} ${inter.variable} ${jetbrains.variable}`}
       >
-        {children}
+        <AppShell>{children}</AppShell>
         <Analytics />
       </body>
     </html>
